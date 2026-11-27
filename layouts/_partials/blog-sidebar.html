@@ -1,0 +1,60 @@
+<aside class="blog-sidebar" aria-label="博客侧栏">
+  {{ if and .IsPage (eq .Section "posts") }}
+    {{ if gt (len .Fragments.Headings) 0 }}
+      <section class="blog-widget blog-toc">
+        <h2>本文目录</h2>
+        {{ .TableOfContents }}
+      </section>
+    {{ end }}
+  {{ end }}
+
+  {{ with site.Home.OutputFormats.Get "RSS" }}
+    <section class="blog-widget">
+      <h2>订阅</h2>
+      <a href="{{ .RelPermalink }}">RSS 订阅</a>
+    </section>
+  {{ end }}
+
+  {{ with site.GetPage "/posts" }}
+    <section class="blog-widget blog-archive">
+      <h2><a href="{{ .RelPermalink }}">文章归档</a></h2>
+      {{ range $index, $year := .RegularPagesRecursive.GroupByDate "2006" "desc" }}
+        <details{{ if eq $index 0 }} open{{ end }}>
+          <summary>{{ $year.Key }} 年 <span class="blog-count">({{ len $year.Pages }})</span></summary>
+          <ul>
+            {{ range first 12 $year.Pages.ByDate.Reverse }}
+              <li><a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>
+            {{ end }}
+          </ul>
+          {{ if gt (len $year.Pages) 12 }}
+            <a href="{{ (site.GetPage "/posts").RelPermalink }}#year-{{ $year.Key }}">浏览该年全部文章</a>
+          {{ end }}
+        </details>
+      {{ else }}
+        <p>暂无文章。</p>
+      {{ end }}
+    </section>
+  {{ end }}
+
+  {{ with site.Taxonomies.categories.ByCount }}
+    <section class="blog-widget">
+      <h2><a href="{{ (site.GetPage "/categories").RelPermalink }}">分类</a></h2>
+      <ul>
+        {{ range . }}
+          <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a> <span class="blog-count">({{ .Count }})</span></li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+
+  {{ with site.Taxonomies.tags.Alphabetical }}
+    <section class="blog-widget">
+      <h2><a href="{{ (site.GetPage "/tags").RelPermalink }}">标签</a></h2>
+      <ul class="blog-tag-list">
+        {{ range . }}
+          <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a></li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+</aside>

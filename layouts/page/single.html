@@ -1,6 +1,9 @@
 {{ define "main" }}
-  <article class="blog-wrap blog-article">
-    <header class="blog-article-heading"><h1>{{ .Title }}</h1></header>
-    <div class="blog-prose">{{ .Content }}</div>
-  </article>
+  <div class="blog-wrap blog-frame">
+    <article class="blog-primary blog-article">
+      <header class="blog-article-heading"><h1>{{ .Title }}</h1></header>
+      <div class="blog-prose">{{ .Content }}</div>
+    </article>
+    {{ partial "blog-sidebar.html" . }}
+  </div>
 {{ end }}

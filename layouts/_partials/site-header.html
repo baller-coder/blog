@@ -1,15 +1,19 @@
 <header class="blog-header">
   <div class="blog-wrap blog-header-inner">
-    <a class="blog-brand" href="{{ site.Home.RelPermalink }}">
-      <span class="blog-mark" aria-hidden="true">&gt;_</span>
-      {{ site.Title }}
-    </a>
+    <div class="blog-masthead">
+      {{ if .IsHome }}
+        <h1 class="blog-brand">{{ site.Title }}</h1>
+      {{ else }}
+        <a class="blog-brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+      {{ end }}
+      <p>{{ site.Params.description }}</p>
+    </div>
     <nav aria-label="主导航" class="blog-nav">
       {{ range site.Menus.main }}
-        <a href="{{ .URL }}"{{ if $.IsMenuCurrent .Menu . }} aria-current="page"{{ end }}>{{ .Name }}</a>
+        <a href="{{ .URL }}"{{ if $.IsMenuCurrent .Menu . }} aria-current="page"{{ else if $.HasMenuCurrent .Menu . }} class="blog-nav-section"{{ end }}>{{ .Name }}</a>
       {{ end }}
       {{ with site.Home.OutputFormats.Get "RSS" }}
-        <a class="blog-feed-link" href="{{ .RelPermalink }}">RSS <span aria-hidden="true">↗</span></a>
+        <a class="blog-feed-link" href="{{ .RelPermalink }}">RSS</a>
       {{ end }}
     </nav>
   </div>

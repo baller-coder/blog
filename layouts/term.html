@@ -1,12 +1,14 @@
 {{ define "main" }}
-  <div class="blog-wrap blog-list">
-    <h1>{{ .Title }}</h1>
-    {{ range .Pages.ByDate.Reverse }}
-      <article class="blog-post-card">
-        {{ partial "post-meta.html" . }}
-        <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-        {{ with .Description }}<p>{{ . }}</p>{{ end }}
-      </article>
-    {{ end }}
+  <div class="blog-wrap blog-frame">
+    <div class="blog-primary blog-list">
+      <h1>{{ .Title }}</h1>
+      {{ range .Pages.ByDate.Reverse }}
+        <article class="blog-entry">
+          <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+          {{ partial "post-meta.html" . }}
+        </article>
+      {{ end }}
+    </div>
+    {{ partial "blog-sidebar.html" . }}
   </div>
 {{ end }}

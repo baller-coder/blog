@@ -1,8 +1,11 @@
 <div class="blog-meta">
   {{ if not .Date.IsZero }}
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
   {{ end }}
-  {{ range .GetTerms "categories" }}
-    <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+  {{ with .GetTerms "categories" }}
+    <span>分类：{{ range $index, $term := . }}{{ if $index }}、{{ end }}<a href="{{ $term.RelPermalink }}">{{ $term.LinkTitle }}</a>{{ end }}</span>
+  {{ end }}
+  {{ with .GetTerms "tags" }}
+    <span>标签：{{ range $index, $term := . }}{{ if $index }}、{{ end }}<a href="{{ $term.RelPermalink }}">{{ $term.LinkTitle }}</a>{{ end }}</span>
   {{ end }}
 </div>

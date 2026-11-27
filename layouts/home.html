@@ -1,50 +1,24 @@
 {{ define "main" }}
-  <section class="blog-hero">
-    <div class="blog-wrap blog-hero-inner">
-      <h1>{{ site.Title }}</h1>
-      <p>{{ site.Params.description }}</p>
-    </div>
-  </section>
-  <div class="blog-wrap blog-columns">
-    <section aria-labelledby="recent-posts">
-      <div class="blog-section-heading">
-        <h2 id="recent-posts">最新文章</h2>
-        {{ with site.GetPage "/posts" }}
-          <a href="{{ .RelPermalink }}">全部文章 <span aria-hidden="true">→</span></a>
-        {{ end }}
-      </div>
-      {{ range first 6 (where site.RegularPages "Section" "in" site.Params.mainSections) }}
-        <article class="blog-post-card">
-          {{ partial "post-meta.html" . }}
+  {{ $posts := where site.RegularPages "Section" "in" site.Params.mainSections }}
+  {{ $pager := .Paginate $posts 20 }}
+  <div class="blog-wrap blog-frame">
+    <section class="blog-primary" aria-labelledby="recent-posts">
+      <h2 class="blog-section-title" id="recent-posts">近期文章</h2>
+      {{ range $pager.Pages }}
+        <article class="blog-entry">
           <h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>
-          {{ with .Description }}<p>{{ . }}</p>{{ end }}
-          <a class="blog-continue" href="{{ .RelPermalink }}" aria-label="阅读全文：{{ .LinkTitle }}">阅读全文 <span aria-hidden="true">→</span></a>
+          {{ partial "post-meta.html" . }}
         </article>
       {{ else }}
         <p>暂无已发布的文章。</p>
       {{ end }}
+      {{ if gt $pager.TotalPages 1 }}
+        <nav class="blog-pagination" aria-label="文章分页">
+          {{ with $pager.Prev }}<a href="{{ .URL }}">较新的文章</a>{{ end }}
+          {{ with $pager.Next }}<a href="{{ .URL }}">较早的文章</a>{{ end }}
+        </nav>
+      {{ end }}
     </section>
-    <aside class="blog-sidebar" aria-label="文章索引">
-      {{ with site.Taxonomies.categories.ByCount }}
-        <section>
-          <h2>分类</h2>
-          <ul class="blog-category-list">
-            {{ range . }}
-              <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }} <span>{{ .Count }}</span></a></li>
-            {{ end }}
-          </ul>
-        </section>
-      {{ end }}
-      {{ with site.Taxonomies.tags.Alphabetical }}
-        <section>
-          <h2>标签</h2>
-          <ul class="blog-tag-list">
-            {{ range . }}
-              <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a></li>
-            {{ end }}
-          </ul>
-        </section>
-      {{ end }}
-    </aside>
+    {{ partial "blog-sidebar.html" . }}
   </div>
 {{ end }}
