@@ -1,0 +1,41 @@
+baseURL = 'http://localhost:1313/'
+defaultContentLanguage = 'zh-cn'
+title = '代码与旁注'
+theme = 'ananke'
+hasCJKLanguage = true
+timeZone = 'Asia/Shanghai'
+enableRobotsTXT = true
+
+[languages.zh-cn]
+  locale = 'zh-CN'
+
+[params]
+  description = '关于编程、阅读和独立思考的个人笔记。'
+  custom_css = ['blog.css']
+  mainSections = ['posts']
+
+[outputs]
+  home = ['html', 'rss']
+
+[permalinks.term]
+  categories = '/categories/:slug/'
+  tags = '/tags/:slug/'
+
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3
+
+[[menus.main]]
+  name = '首页'
+  pageRef = '/'
+  weight = 10
+
+[[menus.main]]
+  name = '归档'
+  pageRef = '/posts'
+  weight = 20
+
+[[menus.main]]
+  name = '关于'
+  pageRef = '/about'
+  weight = 30

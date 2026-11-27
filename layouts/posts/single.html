@@ -1,0 +1,21 @@
+{{ define "main" }}
+  <article class="blog-wrap blog-article">
+    <header class="blog-article-heading">
+      {{ partial "post-meta.html" . }}
+      <h1>{{ .Title }}</h1>
+      {{ with .Description }}<p>{{ . }}</p>{{ end }}
+    </header>
+    {{ if gt (len .Fragments.Headings) 0 }}
+      <aside class="blog-toc" aria-label="本文目录">
+        <h2>本文目录</h2>
+        {{ .TableOfContents }}
+      </aside>
+    {{ end }}
+    <div class="blog-prose">{{ .Content }}</div>
+    {{ with .GetTerms "tags" }}
+      <ul class="blog-tag-list blog-article-tags" aria-label="文章标签">
+        {{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+      </ul>
+    {{ end }}
+  </article>
+{{ end }}

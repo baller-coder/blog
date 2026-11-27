@@ -1,0 +1,10 @@
+{{ define "main" }}
+  <div class="blog-wrap blog-list">
+    <h1>{{ if eq .Data.Plural "categories" }}分类{{ else }}标签{{ end }}</h1>
+    <ul class="blog-category-list">
+      {{ range .Data.Terms.ByCount }}
+        <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }} <span>{{ .Count }}</span></a></li>
+      {{ end }}
+    </ul>
+  </div>
+{{ end }}

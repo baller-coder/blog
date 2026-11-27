@@ -1,0 +1,12 @@
+{{ define "main" }}
+  <div class="blog-wrap blog-list">
+    <h1>{{ .Title }}</h1>
+    {{ range .Pages.ByDate.Reverse }}
+      <article class="blog-post-card">
+        {{ partial "post-meta.html" . }}
+        <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+        {{ with .Description }}<p>{{ . }}</p>{{ end }}
+      </article>
+    {{ end }}
+  </div>
+{{ end }}
