@@ -50,6 +50,6 @@ git remote add origin https://github.com/OWNER/REPO.git
 git push -u origin main
 ```
 
-构建脚本默认使用 Cloudflare 提供的 `CF_PAGES_URL` 生成 RSS、站点地图和规范网址。获得稳定的 `*.pages.dev` 地址后，可在生产环境设置 `SITE_URL` 为该地址。绑定自定义域名后可把它更新为自定义域名，并重新部署。预览环境可留空，让每个预览使用自己的地址。
+构建脚本从 Cloudflare 提供的 `CF_PAGES_URL` 获取地址。在 `main` 上，脚本会去掉每次构建的临时子域名，让 RSS、站点地图和规范网址始终指向稳定的 `*.pages.dev` 地址。绑定自定义域名后，在生产环境设置 `SITE_URL` 为该域名的完整 HTTPS 地址并重新部署。预览环境可留空，让每个预览使用自己的地址。
 
 首次部署完成后，打开站点首页、`/posts/keep-a-debugging-log/` 和 `/index.xml`。后续推送到 `main` 会触发生产构建，可在 **Deployments** 中核对 Git 提交与部署状态。 [Cloudflare 的 Hugo 发布指南](https://developers.cloudflare.com/pages/framework-guides/deploy-a-hugo-site/) · [Pages Git 集成](https://developers.cloudflare.com/pages/get-started/git-integration/)
