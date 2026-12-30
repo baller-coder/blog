@@ -1,0 +1,99 @@
+{{ define "head" }}
+  {{ partial "head-additions.html" . }}
+  {{ if hugo.IsProduction }}
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  {{ end }}
+  <meta name="referrer" content="no-referrer">
+  {{ with resources.Get "editor/editor.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+{{ end }}
+
+{{ define "main" }}
+  <div class="blog-wrap editor" data-repo="{{ site.Params.githubRepo }}" data-branch="{{ site.Params.githubBranch }}">
+    <div class="editor-header">
+      <div class="editor-heading">
+        <h1 id="mode">写文章</h1>
+        <select id="posts" aria-label="选择文章">
+          <option value="">新文章</option>
+          {{ range (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+            {{ if and .File (not .Draft) }}
+              {{ $name := .File.ContentBaseName }}
+              {{ $src := "" }}
+              {{/* Only expose ordinary published Markdown. Obtain private metadata from GitHub at save time. */}}
+              {{ if and (eq (replace .File.Path "\\" "/") (printf "posts/%s.md" $name)) (not (findRE "<!--|\\{\\{[<%]" .RawContent)) }}
+                {{ $source := replace (readFile (printf "content/posts/%s.md" $name)) "\r\n" "\n" }}
+                {{ $version := crypto.SHA256 (strings.TrimPrefix "\ufeff" $source) }}
+                {{ $data := dict "title" .Title "body" .RawContent "tags" (.Params.tags | default slice) "categories" (.Params.categories | default slice) "version" $version }}
+                {{ $file := resources.FromString (printf "editor/posts/%s.json" $version) ($data | jsonify) }}
+                {{ $src = $file.RelPermalink }}
+              {{ end }}
+              <option value="{{ $name }}" data-src="{{ $src }}" data-path="{{ .File.Path }}">{{ .Title }}</option>
+            {{ end }}
+          {{ end }}
+        </select>
+      </div>
+      <div class="editor-actions">
+        <button type="button" id="save">保存草稿</button>
+        <button type="submit" form="article-form" class="primary" id="publish" disabled>发布文章</button>
+      </div>
+    </div>
+    <noscript>请开启 JavaScript 来使用编辑器。</noscript>
+    <p id="message" role="status" hidden></p>
+    <form id="article-form" autocomplete="off">
+      <fieldset id="fields" disabled>
+        <input id="title" aria-label="文章标题" placeholder="文章标题" required>
+        <div class="editor-details">
+          <label>分类<input id="categories" placeholder="例如 软件开发"></label>
+          <label>标签<input id="tags" placeholder="用逗号分隔"></label>
+          <label>网址<span class="slug-field"><span>/posts/</span><input id="slug" aria-label="文章网址后缀" placeholder="根据标题生成"></span></label>
+        </div>
+        <div class="workbench" data-view="split">
+          <div class="editor-toolbar">
+            <div class="formats" aria-label="Markdown 格式">
+              <button type="button" data-action="heading" title="二级标题">H2</button>
+              <button type="button" data-action="bold" title="加粗（Ctrl+B）"><b>B</b></button>
+              <button type="button" data-action="italic" title="斜体（Ctrl+I）"><i>I</i></button>
+              <button type="button" data-action="quote" title="引用">引用</button>
+              <button type="button" data-action="list" title="无序列表">列表</button>
+              <button type="button" data-action="link" title="链接">链接</button>
+              <button type="button" data-action="code" title="代码块">代码</button>
+            </div>
+            <div class="views" aria-label="切换视图">
+              <button type="button" data-view="write">编辑</button>
+              <button type="button" data-view="split">分栏</button>
+              <button type="button" data-view="preview">预览</button>
+            </div>
+          </div>
+          <div class="editor-panes">
+            <textarea id="body" aria-label="Markdown 正文" placeholder="从这里开始写正文，支持 Markdown…" spellcheck="false" required></textarea>
+            <div class="editor-preview" aria-label="正文预览" tabindex="0">
+              <div id="preview" class="blog-prose"></div>
+            </div>
+          </div>
+          <div class="editor-info">
+            <span id="count">0 字</span>
+            <span id="draft-status">草稿仅保存在当前浏览器</span>
+            <button type="button" id="discard" hidden>放弃草稿</button>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+    <dialog id="publish-dialog" aria-labelledby="dialog-title">
+      <form id="publish-form" autocomplete="off">
+        <h2 id="dialog-title">发布到 GitHub</h2>
+        <p>将文章提交到 <strong>{{ site.Params.githubRepo }}</strong> 的 <strong>{{ site.Params.githubBranch }}</strong> 分支。</p>
+        <p id="target-path"></p>
+        <label for="token">GitHub 细粒度访问令牌</label>
+        <input type="password" id="token" autocomplete="off" required autofocus placeholder="github_pat_…">
+        <p class="auth-help"><a href="https://github.com/settings/personal-access-tokens/new" rel="noopener noreferrer" target="_blank">创建令牌 ↗</a> 时仅选择该仓库，并为 Contents 授予读写权限。令牌只用于本次提交，直接发往 GitHub。</p>
+        <p id="publish-error" role="alert" hidden></p>
+        <div class="editor-actions">
+          <button type="button" id="cancel">取消</button>
+          <button type="submit" class="primary" id="confirm">确认发布</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+  {{ with resources.Get "editor/editor.js" | js.Build (dict "target" "es2020" "minify" true) | fingerprint }}
+    <script src="{{ .RelPermalink }}" defer></script>
+  {{ end }}
+{{ end }}

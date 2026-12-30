@@ -1,0 +1,3 @@
+{{ if ne .Type "editor" }}
+  {{ with resources.Get "blog.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" defer></script>{{ end }}
+{{ end }}

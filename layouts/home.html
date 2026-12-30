@@ -1,14 +1,18 @@
 {{ define "main" }}
   {{ $posts := where site.RegularPages "Section" "in" site.Params.mainSections }}
-  {{ $pager := .Paginate $posts 20 }}
+  {{ $pager := .Paginate $posts.ByDate.Reverse 10 }}
   <div class="blog-wrap blog-frame">
-    <section class="blog-primary" aria-labelledby="recent-posts">
-      <h2 class="blog-section-title" id="recent-posts">近期文章</h2>
-      {{ range $pager.Pages }}
-        <article class="blog-entry">
-          <h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>
-          {{ partial "post-meta.html" . }}
-        </article>
+    <div class="blog-primary">
+      {{ range $i, $page := $pager.Pages }}
+        {{ if eq $i 0 }}
+          {{ partial "article.html" (dict "page" . "home" true) }}
+        {{ else }}
+          <article class="blog-entry">
+            <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+            {{ partial "post-meta.html" . }}
+            <p>{{ .Description | default (.Summary | plainify) }} <a href="{{ .RelPermalink }}">阅读全文 →</a></p>
+          </article>
+        {{ end }}
       {{ else }}
         <p>暂无已发布的文章。</p>
       {{ end }}
@@ -18,7 +22,7 @@
           {{ with $pager.Next }}<a href="{{ .URL }}">较早的文章</a>{{ end }}
         </nav>
       {{ end }}
-    </section>
-    {{ partial "blog-sidebar.html" . }}
+    </div>
+    {{ if $pager.Pages }}{{ partial "blog-sidebar.html" (index $pager.Pages 0) }}{{ else }}{{ partial "blog-sidebar.html" . }}{{ end }}
   </div>
 {{ end }}

@@ -13,6 +13,8 @@ enableRobotsTXT = true
   description = '关于编程、阅读和独立思考的个人笔记。'
   custom_css = ['blog.css']
   mainSections = ['posts']
+  githubRepo = 'baller-coder/blog'
+  githubBranch = 'main'
 
 [outputs]
   home = ['html', 'rss']
@@ -24,6 +26,10 @@ enableRobotsTXT = true
 [markup.tableOfContents]
   startLevel = 2
   endLevel = 3
+  ordered = true
+
+[markup.highlight]
+  style = 'github'
 
 [[menus.main]]
   name = '首页'
@@ -31,11 +37,21 @@ enableRobotsTXT = true
   weight = 10
 
 [[menus.main]]
-  name = '归档'
+  name = '文章归档'
   pageRef = '/posts'
   weight = 20
 
 [[menus.main]]
-  name = '关于'
+  name = '分类'
+  pageRef = '/categories'
+  weight = 24
+
+[[menus.main]]
+  name = '标签'
+  pageRef = '/tags'
+  weight = 26
+
+[[menus.main]]
+  name = '关于本站'
   pageRef = '/about'
   weight = 30

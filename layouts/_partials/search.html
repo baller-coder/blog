@@ -1,0 +1,13 @@
+{{ $index := slice }}
+{{ range (where site.RegularPages "Section" "in" site.Params.mainSections).ByDate.Reverse }}
+  {{ $text := printf "%s %s %s" (delimit (.Params.categories | default slice) " ") (delimit (.Params.tags | default slice) " ") .Plain }}
+  {{ $index = $index | append (dict "title" .Title "url" .RelPermalink "text" $text) }}
+{{ end }}
+{{ $data := resources.FromString "search.json" ($index | jsonify) | fingerprint }}
+<div class="blog-search">
+  <form role="search" data-index="{{ $data.RelPermalink }}">
+    <input type="search" aria-label="搜索本站" placeholder="搜索本站…" autocomplete="off" required>
+    <button aria-label="搜索">{{ partial "icon.html" "search" }}</button>
+  </form>
+  <div class="search-results" aria-live="polite" hidden></div>
+</div>

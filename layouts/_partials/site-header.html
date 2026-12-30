@@ -1,20 +1,35 @@
-<header class="blog-header">
-  <div class="blog-wrap blog-header-inner">
-    <div class="blog-masthead">
-      {{ if .IsHome }}
-        <h1 class="blog-brand">{{ site.Title }}</h1>
-      {{ else }}
-        <a class="blog-brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+<header class="blog-header" id="top">
+  <div class="blog-banner">
+    {{ with resources.Get "mountains.png" }}
+      {{ with .Resize "2172x webp q88" }}
+        <img src="{{ .RelPermalink }}" alt="" width="{{ .Width }}" height="{{ .Height }}" fetchpriority="high">
       {{ end }}
+    {{ end }}
+    <div class="blog-wrap blog-masthead">
+      <div class="blog-name">
+        {{ if .IsHome }}
+          <h1 class="blog-brand">{{ site.Title }}</h1>
+        {{ else }}
+          <a class="blog-brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+        {{ end }}
+        <span class="blog-seal" aria-hidden="true">随笔</span>
+      </div>
       <p>{{ site.Params.description }}</p>
     </div>
-    <nav aria-label="主导航" class="blog-nav">
-      {{ range site.Menus.main }}
-        <a href="{{ .URL }}"{{ if $.IsMenuCurrent .Menu . }} aria-current="page"{{ else if $.HasMenuCurrent .Menu . }} class="blog-nav-section"{{ end }}>{{ .Name }}</a>
-      {{ end }}
-      {{ with site.Home.OutputFormats.Get "RSS" }}
-        <a class="blog-feed-link" href="{{ .RelPermalink }}">RSS</a>
-      {{ end }}
-    </nav>
   </div>
+  <nav aria-label="主导航" class="blog-nav">
+    <div class="blog-wrap blog-nav-inner">
+      {{ $icons := dict "/" "home" "/posts" "archive" "/categories" "folder" "/tags" "tag" "/about" "about" }}
+      {{ range site.Menus.main }}
+        {{ $icon := index $icons .PageRef }}
+        <a class="nav-{{ $icon }}{{ if and (eq $.Kind "term") (eq $.Data.Plural (strings.TrimPrefix "/" .PageRef)) }} current{{ end }}" href="{{ .URL }}"{{ if $.IsMenuCurrent .Menu . }} aria-current="page"{{ end }}>{{ partial "icon.html" $icon }}<span>{{ .Name }}</span></a>
+      {{ end }}
+      <div class="blog-actions">
+        {{ with site.Home.OutputFormats.Get "RSS" }}
+          <a class="nav-feed" href="{{ .RelPermalink }}" aria-label="RSS 订阅">{{ partial "icon.html" "rss" }}<span>RSS 订阅</span></a>
+        {{ end }}
+        <a class="nav-write" href="{{ "editor/" | relURL }}"{{ if eq .Type "editor" }} aria-current="page"{{ end }}>{{ partial "icon.html" "write" }}写文章</a>
+      </div>
+    </div>
+  </nav>
 </header>

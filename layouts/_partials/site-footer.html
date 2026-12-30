@@ -1,8 +1,6 @@
 <footer class="blog-footer">
   <div class="blog-wrap blog-footer-inner">
-    <a class="blog-footer-title" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
-    {{ with site.Home.OutputFormats.Get "RSS" }}
-      <a href="{{ .RelPermalink }}">订阅 RSS</a>
-    {{ end }}
+    <span>© {{ now.Year }} <a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></span>
+    <a href="#top">{{ partial "icon.html" "up" }}回到顶部</a>
   </div>
 </footer>

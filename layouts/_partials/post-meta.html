@@ -1,11 +1,15 @@
 <div class="blog-meta">
   {{ if not .Date.IsZero }}
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "icon.html" "calendar" }}{{ .Date.Format "2006年1月2日" }}</time>
   {{ end }}
   {{ with .GetTerms "categories" }}
-    <span>分类：{{ range $index, $term := . }}{{ if $index }}、{{ end }}<a href="{{ $term.RelPermalink }}">{{ $term.LinkTitle }}</a>{{ end }}</span>
+    <span>{{ partial "icon.html" "folder" }}{{ range . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</span>
   {{ end }}
   {{ with .GetTerms "tags" }}
-    <span>标签：{{ range $index, $term := . }}{{ if $index }}、{{ end }}<a href="{{ $term.RelPermalink }}">{{ $term.LinkTitle }}</a>{{ end }}</span>
+    <span>{{ partial "icon.html" "tag" }}{{ range . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</span>
+  {{ end }}
+  <span>{{ partial "icon.html" "clock" }}约 {{ .ReadingTime }} 分钟</span>
+  {{ if .File }}
+    <a class="edit-link" href="{{ "editor/" | relURL }}?post={{ .File.ContentBaseName }}" aria-label="编辑《{{ .Title }}》">{{ partial "icon.html" "edit" }}编辑</a>
   {{ end }}
 </div>
